@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PORTOFOLIO 2026 - Aditya Rahmat</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.12"></script>
+    <style>
+        :root { --bg: #0a0a0a; --accent: #00cec9; --text: #ffffff; }
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: none !important; }
+        html { scroll-behavior: smooth; overflow-x: hidden; }
+        body { background-color: var(--bg); color: var(--text); font-family: 'Montserrat', sans-serif; line-height: 1.6; }
+
+        /* CURSOR */
+        #cursor-dot { width: 8px; height: 8px; background: var(--accent); position: fixed; top: 0; left: 0; border-radius: 50%; pointer-events: none; z-index: 10000; transform: translate(-50%,-50%); }
+        #cursor-outline { width: 40px; height: 40px; border: 2px solid var(--accent); position: fixed; top: 0; left: 0; border-radius: 50%; pointer-events: none; z-index: 9999; transition: width .3s,height .3s,background .3s; transform: translate(-50%,-50%); }
+
+        /* HERO */
+        .parallax-wrapper { height: 100vh; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .layer-back { position: absolute; font-size: 15vw; font-weight: 900; color: rgba(255,255,255,0.02); z-index: 1; white-space: nowrap; pointer-events: none; text-transform: uppercase; }
+        .hero-content { display: flex; align-items: center; justify-content: space-between; width: 100%; max-width: 1200px; padding: 0 50px; z-index: 2; }
+        .hero-text { flex: 1; }
+        .hero-text h1 { font-size: clamp(3rem, 8vw, 5.5rem); line-height: 0.9; margin-bottom: 20px; }
+        .hero-text .sub { font-family: 'Playfair Display', serif; font-style: italic; color: var(--accent); font-size: 1.6rem; }
+        .hero-image { width: 350px; height: 480px; border-radius: 24px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 30px 60px rgba(0,0,0,0.5); flex-shrink: 0; }
+        .hero-image img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* ABOUT */
+        .about-section { padding: 150px 0; background: #0d0d0d; }
+        .about-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 80px; align-items: start; }
+        .about-text-large { font-size: 1.6rem; font-weight: 400; line-height: 1.5; color: #ccc; }
+        .about-text-large span { color: var(--accent); font-weight: 900; font-family: 'Playfair Display', serif; font-style: italic; }
+
+        /* SKILLS */
+        .skills-section { padding: 100px 0; }
+        .skills-grid { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; margin-top: 40px; }
+        .skill-card { background: #111; padding: 20px; border-radius: 20px; width: 130px; text-align: center; border: 1px solid #1a1a1a; transition: 0.4s cubic-bezier(0.175,0.885,0.32,1.275); }
+        .skill-card:hover { border-color: var(--accent); transform: translateY(-15px); background: #161616; }
+        .skill-card img { width: 50px; height: 50px; object-fit: contain; margin-bottom: 12px; }
+        .skill-card p { font-size: 0.65rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #888; }
+
+        /* TIMELINE BASE — dipakai oleh Experience & Education */
+        .timeline-section { padding: 100px 0; }
+        .timeline-section.dark-bg { background: #0d0d0d; }
+        .timeline { position: relative; margin-top: 40px; }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            width: 1px;
+            background: linear-gradient(to bottom, transparent, var(--accent), transparent);
+        }
+        .timeline-item {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            gap: 40px;
+            padding: 36px 0 36px 40px;
+            position: relative;
+            border-bottom: 1px solid #111;
+            transition: 0.3s;
+        }
+        .timeline-item:last-child { border-bottom: none; }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -4px; top: 42px;
+            width: 9px; height: 9px;
+            border-radius: 50%;
+        }
+        .timeline-item:hover { border-radius: 0 16px 16px 0; }
+
+        /* Experience dot — cyan */
+        .exp-item::before { background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+        .exp-item:hover { background: rgba(0,206,201,0.03); }
+
+        /* Education dot — amber */
+        .edu-item::before { background: #fdcb6e; box-shadow: 0 0 12px #fdcb6e; }
+        .edu-item:hover { background: rgba(253,203,110,0.03); }
+
+        .timeline-period { font-size: 0.7rem; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; padding-top: 4px; line-height: 1.6; }
+        .exp-item .timeline-period { color: var(--accent); opacity: 0.7; }
+        .edu-item .timeline-period { color: #fdcb6e; opacity: 0.7; }
+
+        .timeline-title { font-size: 1.1rem; font-weight: 900; color: #fff; margin-bottom: 4px; letter-spacing: 1px; }
+        .timeline-sub   { font-size: 0.8rem; font-weight: 700; color: #555; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 2px; }
+        .timeline-desc  { font-size: 0.85rem; color: #666; line-height: 1.8; }
+
+        .badge {
+            display: inline-block; padding: 3px 12px; border-radius: 20px;
+            font-size: 0.6rem; font-weight: 900; letter-spacing: 1px;
+            text-transform: uppercase; margin-bottom: 10px;
+        }
+        /* Experience badges */
+        .badge-fulltime   { background: rgba(0,206,201,0.1);   color: var(--accent); border: 1px solid rgba(0,206,201,0.2); }
+        .badge-freelance  { background: rgba(253,203,110,0.1); color: #fdcb6e;       border: 1px solid rgba(253,203,110,0.2); }
+        .badge-internship { background: rgba(162,155,254,0.1); color: #a29bfe;       border: 1px solid rgba(162,155,254,0.2); }
+        .badge-project    { background: rgba(85,239,196,0.1);  color: #55efc4;       border: 1px solid rgba(85,239,196,0.2); }
+        /* Education badges */
+        .badge-s1  { background: rgba(253,203,110,0.12); color: #fdcb6e; border: 1px solid rgba(253,203,110,0.25); }
+        .badge-s2  { background: rgba(253,203,110,0.18); color: #e17055; border: 1px solid rgba(225,112, 85,0.25); }
+        .badge-smk { background: rgba(116,185,255,0.12); color: #74b9ff; border: 1px solid rgba(116,185,255,0.25); }
+        .badge-sma { background: rgba(116,185,255,0.12); color: #74b9ff; border: 1px solid rgba(116,185,255,0.25); }
+        .badge-kursus { background: rgba(85,239,196,0.1); color: #55efc4; border: 1px solid rgba(85,239,196,0.2); }
+
+        /* KARYA */
+        .karya-section { padding: 100px 0; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); gap: 16px; }
+        .card { aspect-ratio: 1/1; background: #111; border-radius: 12px; overflow: hidden; position: relative; }
+        .card img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); transition: 0.8s; }
+        .card:hover img { filter: grayscale(0); transform: scale(1.1); }
+
+        /* GDRIVE */
+        .gdrive-section { background: #0d0d0d; padding: 100px 0; }
+        .gdrive-wrapper { width: 100%; height: 600px; border-radius: 24px; overflow: hidden; border: 1px solid #1a1a1a; background: #111; box-shadow: 0 30px 80px rgba(0,0,0,0.6); transition: 0.4s; }
+        .gdrive-wrapper:hover { transform: scale(1.01); box-shadow: 0 40px 100px rgba(0,206,201,0.15); }
+        .gdrive-wrapper iframe { width: 100%; height: 100%; border: none; }
+        .gdrive-open-btn { display: inline-block; padding: 14px 28px; border-radius: 50px; background: linear-gradient(135deg, #00cec9, #0984e3); color: white; font-size: 0.75rem; font-weight: 900; letter-spacing: 2px; text-decoration: none; transition: 0.3s; }
+        .gdrive-open-btn:hover { transform: translateY(-4px) scale(1.05); box-shadow: 0 20px 50px rgba(0,206,201,0.4); }
+
+        /* COMMON */
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+        .section-title { font-size: 0.7rem; letter-spacing: 6px; color: var(--accent); text-transform: uppercase; margin-bottom: 50px; display: block; opacity: 0.5; }
+        footer { text-align: center; padding: 80px 0; color: #333; font-size: 10px; letter-spacing: 3px; font-weight: 900; }
+        @keyframes fadeUp { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:translateY(0); } }
+        .fade-up { animation: fadeUp 0.8s ease forwards; }
+    </style>
+</head>
+<body>
+    <div id="cursor-dot"></div>
+    <div id="cursor-outline"></div>
+
+    <!-- HERO -->
+    <div class="parallax-wrapper">
+        <div class="layer-back" id="bg-name">ADITYA RAHMAT</div>
+        <div class="hero-content fade-up">
+            <div class="hero-text">
+                <p id="top-name" style="letter-spacing:5px;font-size:0.7rem;margin-bottom:15px;opacity:0.5;font-weight:900;"></p>
+                <h1><span id="typing-text"></span></h1>
+                <div class="sub" id="display-tagline"></div>
+            </div>
+            <div class="hero-image">
+                <img id="profile-img" src="../dokumentasi/profile/my-profile.jpg" alt="Profile" onerror="this.src='https://via.placeholder.com/350x480?text=No+Photo'">
+            </div>
+        </div>
+    </div>
+
+    <!-- ABOUT -->
+    <section class="about-section">
+        <div class="container">
+            <span class="section-title">About Me</span>
+            <div class="about-grid">
+                <div class="about-text-large" id="display-about"></div>
+                <div style="border-left:1px solid #222;padding-left:40px;">
+                    <p style="color:#666;font-size:0.9rem;margin-bottom:25px;font-style:italic;">"Design is not just what it looks like and feels like. Design is how it works."</p>
+                    <a href="https://wa.me/628..." class="sub" style="text-decoration:none;font-size:1.1rem;border-bottom:1px solid var(--accent);">Contact Me _</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section class="skills-section">
+        <div class="container">
+            <span class="section-title">Software Capability</span>
+            <div class="skills-grid" id="skills-list"></div>
+        </div>
+    </section>
+
+    <!-- EXPERIENCE -->
+    <section class="timeline-section dark-bg">
+        <div class="container">
+            <span class="section-title">💼 Experience</span>
+            <div class="timeline" id="exp-list">
+                <p style="opacity:0.2;font-size:0.8rem;padding:40px 0 40px 40px;">Belum ada pengalaman ditambahkan.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- EDUCATION -->
+    <section class="timeline-section">
+        <div class="container">
+            <span class="section-title">🎓 Education</span>
+            <div class="timeline" id="edu-list">
+                <p style="opacity:0.2;font-size:0.8rem;padding:40px 0 40px 40px;">Belum ada pendidikan ditambahkan.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- KARYA -->
+    <section class="karya-section" style="background:#0d0d0d;">
+        <div class="container">
+            <span class="section-title">Selected Artworks</span>
+            <div class="grid" id="karya-grid"></div>
+        </div>
+    </section>
+
+    <!-- GDRIVE -->
+    <div class="gdrive-section">
+        <div class="container">
+            <span class="section-title">Full Gallery</span>
+            <div class="gdrive-wrapper">
+                <iframe src="https://drive.google.com/embeddedfolderview?id=1aeVOFdX8IjBPez6hYJKoMq2RAH--TenJ#grid" loading="lazy"></iframe>
+            </div>
+            <div style="text-align:center;margin-top:40px;">
+                <a href="https://drive.google.com/drive/folders/1aeVOFdX8IjBPez6hYJKoMq2RAH--TenJ?usp=sharing" target="_blank" class="gdrive-open-btn">OPEN FULL DRIVE →</a>
+            </div>
+        </div>
+    </div>
+
+    <footer id="footer-text"></footer>
+
+    <script>
+    const badgeExp = { 'Full-time':'badge-fulltime','Freelance':'badge-freelance','Internship':'badge-internship','Project':'badge-project' };
+    const badgeEdu = { 'S1':'badge-s1','S2':'badge-s2','SMK':'badge-smk','SMA':'badge-sma','Kursus':'badge-kursus' };
+
+    function syncDashboard() {
+        const name    = localStorage.getItem('porto_name')    || 'ADITYA RAHMAT';
+        const tagline = localStorage.getItem('porto_tagline') || 'Visual Designer';
+        const about   = localStorage.getItem('porto_about')   || '';
+
+        const set = (id, val) => { const el = document.getElementById(id); if(el) el.innerText = val; };
+        set('bg-name', name); set('top-name', name); set('display-tagline', tagline);
+        set('footer-text', `© 2026 ${name} | KEBUMEN`);
+
+        const displayAbout = document.getElementById('display-about');
+        if (displayAbout) {
+            displayAbout.innerHTML = `<span>Briefly,</span> ${(about && about.trim()) ? about : 'Belum ada deskripsi.'}`;
+        }
+        const savedProfile = localStorage.getItem('porto_profile_img');
+        const profileImg   = document.getElementById('profile-img');
+        if (profileImg && savedProfile) profileImg.src = savedProfile;
+    }
+
+    function loadSkills() {
+        const container = document.getElementById('skills-list');
+        if (!container) return;
+        let skills = [];
+        try { skills = JSON.parse(localStorage.getItem('porto_skills_data') || '[]'); } catch(e) {}
+        if (!skills.length) { container.innerHTML = '<p style="opacity:0.2;width:100%;text-align:center;font-size:0.8rem;">Belum ada software ditambahkan.</p>'; return; }
+        container.innerHTML = '';
+        skills.forEach(s => {
+            const c = document.createElement('div');
+            c.className = 'skill-card';
+            c.innerHTML = `<img src="${s.img}" alt="${s.name}" onerror="this.src='https://via.placeholder.com/50/222/fff?text=${encodeURIComponent(s.name[0])}'"><p>${s.name}</p>`;
+            container.appendChild(c);
+        });
+    }
+
+    function renderTimeline(containerId, dataKey, itemClass, badgeMap, periodColor) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        let data = [];
+        try { data = JSON.parse(localStorage.getItem(dataKey) || '[]'); } catch(e) {}
+        if (!data.length) {
+            container.innerHTML = `<p style="opacity:0.2;font-size:0.8rem;padding:40px 0 40px 40px;">Belum ada data ditambahkan.</p>`;
+            return;
+        }
+        container.innerHTML = '';
+        data.forEach(item => {
+            const div = document.createElement('div');
+            div.className = `timeline-item ${itemClass}`;
+            div.innerHTML = `
+                <div class="timeline-period" style="color:${periodColor};opacity:0.7;">${item.periode || ''}</div>
+                <div>
+                    <span class="badge ${badgeMap[item.tipe] || Object.values(badgeMap)[0]}">${item.tipe || ''}</span>
+                    <div class="timeline-title">${item.judul || item.posisi || ''}</div>
+                    <div class="timeline-sub">${item.institusi || item.perusahaan || ''}</div>
+                    ${item.deskripsi ? `<div class="timeline-desc">${item.deskripsi}</div>` : ''}
+                </div>`;
+            container.appendChild(div);
+        });
+    }
+
+    function loadPengalaman() {
+        renderTimeline('exp-list', 'porto_pengalaman', 'exp-item', badgeExp, 'var(--accent)');
+    }
+
+    function loadPendidikan() {
+        renderTimeline('edu-list', 'porto_pendidikan', 'edu-item', badgeEdu, '#fdcb6e');
+    }
+
+    function loadKarya() {
+        const grid = document.getElementById('karya-grid');
+        if (!grid) return;
+        let saved = [];
+        try { saved = JSON.parse(localStorage.getItem('porto_karya') || '[]'); } catch(e) {}
+        if (!saved.length) { grid.innerHTML = '<p style="opacity:0.2;text-align:center;font-size:0.8rem;grid-column:1/-1;padding:60px 0;">Belum ada karya ditambahkan.</p>'; return; }
+        grid.innerHTML = '';
+        saved.forEach(k => {
+            const div = document.createElement('div');
+            div.className = 'card';
+            div.innerHTML = `
+                <img src="${k.img}" alt="${k.name}">
+                <div class="card-overlay" style="position:absolute;bottom:0;left:0;right:0;padding:20px;background:linear-gradient(transparent,rgba(0,0,0,0.85));opacity:0;transition:0.3s;">
+                    <p style="font-size:0.7rem;font-weight:900;letter-spacing:2px;text-transform:uppercase;color:#fff;">${k.name}</p>
+                    <p style="font-size:0.6rem;color:var(--accent);font-weight:700;">${k.category || ''}</p>
+                </div>`;
+            div.addEventListener('mouseenter', () => div.querySelector('.card-overlay').style.opacity='1');
+            div.addEventListener('mouseleave', () => div.querySelector('.card-overlay').style.opacity='0');
+            grid.appendChild(div);
+        });
+    }
+
+    function initTyping() {
+        if (document.getElementById('typing-text')) {
+            new Typed('#typing-text', { strings: ['PORTOFOLIO<br>2026','CREATIVE<br>WORKS'], typeSpeed: 60, backSpeed: 40, loop: true, cursorChar: '_' });
+        }
+    }
+
+    const dot = document.getElementById("cursor-dot");
+    const outline = document.getElementById("cursor-outline");
+    window.addEventListener("mousemove", e => {
+        if (dot) dot.style.transform = `translate(${e.clientX}px,${e.clientY}px)`;
+        if (outline) outline.animate({ transform:`translate(${e.clientX}px,${e.clientY}px)` }, { duration:500, fill:"forwards" });
+    });
+
+    function reloadAll() { syncDashboard(); loadSkills(); loadPengalaman(); loadPendidikan(); loadKarya(); }
+    window.onload = () => { reloadAll(); initTyping(); };
+    window.addEventListener('storage', reloadAll);
+    </script>
+</body>
+</html>

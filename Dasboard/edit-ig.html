@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage IG Feeds - Messimo Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+        body { background-color: #f0f7e7; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .folder-card:hover { border-color: #8bc34a; transform: translateY(-5px); }
+        .sortable-ghost { opacity: 0.3; transform: scale(0.9); }
+        .sortable-drag { cursor: grabbing; }
+    </style>
+</head>
+<body class="flex min-h-screen animate__animated animate__fadeIn">
+
+    <aside class="w-64 bg-white shadow-xl flex flex-col p-6 fixed h-full z-50">
+        <div class="flex items-center gap-3 mb-10 px-2 cursor-pointer" onclick="location.href='admin.html'">
+            <div class="w-8 h-8 bg-[#8bc34a] rounded-lg flex items-center justify-center text-white font-bold italic">M</div>
+            <span class="text-xl font-bold italic">messimo</span>
+        </div>
+        <nav class="space-y-2 flex-1 text-sm font-medium">
+            <a href="admin.html" class="block p-3 rounded-xl text-gray-400 hover:bg-gray-50">🏠 Dashboard Console</a>
+            <a href="edit-ig.html" class="bg-[#8bc34a] text-white block p-3 rounded-xl shadow-lg font-bold">📸 Kelola IG Feeds</a>
+        </nav>
+        <button onclick="location.href='../dokumentasi/portofolio.html'" class="text-xs text-green-600 font-bold p-2 text-left hover:underline">← Lihat Web Publik</button>
+    </aside>
+
+    <main class="ml-64 p-10 w-full">
+        <header class="flex justify-between items-end mb-10">
+            <div>
+                <h1 class="text-4xl font-extrabold text-gray-900 tracking-tighter">Instagram Feeds</h1>
+                <p class="text-gray-500 font-medium">Buat folder & simpan langsung ke Drive D:/Belajar_html/dokumentasi/feeds</p>
+            </div>
+            <button onclick="openModal()" class="bg-gray-900 text-white px-8 py-4 rounded-2xl font-bold shadow-xl hover:bg-black transition-all flex items-center gap-2">
+                <i data-lucide="folder-plus" class="w-5 h-5"></i> Tambah Feed Baru
+            </button>
+        </header>
+
+        <div id="folderContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </main>
+
+    <div id="feedModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-md z-[60] flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-4xl rounded-[3rem] p-10 shadow-2xl animate__animated animate__zoomIn">
+            <div class="flex justify-between items-center mb-8">
+                <h2 id="modalTitle" class="text-2xl font-extrabold">Buat Feed Baru</h2>
+                <button onclick="closeModal()" class="p-2 hover:bg-gray-100 rounded-full transition-colors"><i data-lucide="x"></i></button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="space-y-4">
+                    <div>
+                        <label class="text-[10px] font-black uppercase text-gray-400 ml-1 tracking-widest">Nama Folder</label>
+                        <input id="folderName" type="text" placeholder="Design_Post_01" class="w-full bg-gray-50 p-4 rounded-2xl outline-none focus:ring-2 focus:ring-green-400 font-mono text-sm border-none shadow-inner">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-black uppercase text-gray-400 ml-1 tracking-widest">Isi caption.txt</label>
+                        <textarea id="captionText" placeholder="Tulis caption di sini..." class="w-full bg-gray-50 p-4 rounded-2xl outline-none focus:ring-2 focus:ring-green-400 h-64 text-sm border-none shadow-inner"></textarea>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <label class="text-[10px] font-black uppercase text-gray-400 ml-1 tracking-widest">Upload Foto (Drag & Drop)</label>
+                    <div id="dropZone" class="border-2 border-dashed border-gray-200 rounded-3xl p-6 text-center hover:border-green-400 hover:bg-green-50 transition-all cursor-pointer group">
+                        <input type="file" id="fileInput" multiple accept="image/*" class="hidden">
+                        <i data-lucide="upload-cloud" class="w-8 h-8 mx-auto mb-2 text-gray-300 group-hover:text-green-500"></i>
+                        <p class="text-[10px] font-bold text-gray-400 uppercase">Klik atau tarik foto ke sini</p>
+                    </div>
+                    
+                    <div id="photoList" class="grid grid-cols-3 gap-3 max-h-64 overflow-y-auto custom-scroll p-2 border bg-gray-50 rounded-2xl"></div>
+                    <p class="text-[9px] text-center text-gray-400 font-bold uppercase italic">*Geser foto untuk atur urutan carousel</p>
+                </div>
+            </div>
+
+            <div class="mt-8">
+                <button id="btnSave" onclick="saveFullFeed()" class="w-full bg-[#8bc34a] text-white py-4 rounded-2xl font-bold shadow-lg hover:bg-[#7aaf3d] transition-all flex items-center justify-center gap-2">
+                    <i data-lucide="save" class="w-5 h-5"></i> Simpan ke Drive D:
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+        let currentFeeds = JSON.parse(localStorage.getItem('ig_folders')) || [];
+        let tempPhotos = []; 
+
+        // 1. Inisialisasi Sortable (Drag & Drop Urutan)
+        const el = document.getElementById('photoList');
+        Sortable.create(el, {
+            animation: 150,
+            ghostClass: 'sortable-ghost',
+            onEnd: function() {
+                const newOrder = [];
+                el.querySelectorAll('.photo-item').forEach(item => {
+                    const name = item.getAttribute('data-name');
+                    const file = tempPhotos.find(p => p.name === name);
+                    if(file) newOrder.push(file);
+                });
+                tempPhotos = newOrder;
+                renderPhotoPreview();
+            }
+        });
+
+        // 2. Logika Pilih File & Preview
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+
+        dropZone.onclick = () => fileInput.click();
+        fileInput.onchange = (e) => handleFiles(e.target.files);
+        dropZone.ondrop = (e) => { e.preventDefault(); handleFiles(e.dataTransfer.files); };
+        dropZone.ondragover = (e) => e.preventDefault();
+
+        function handleFiles(files) {
+            Array.from(files).forEach(file => {
+                if (!file.type.startsWith('image/')) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    file.preview = e.target.result;
+                    tempPhotos.push(file); 
+                    renderPhotoPreview();
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function renderPhotoPreview() {
+            const list = document.getElementById('photoList');
+            list.innerHTML = tempPhotos.map((p, i) => `
+                <div class="photo-item relative aspect-square rounded-xl overflow-hidden shadow-sm border-2 border-white group cursor-grab active:cursor-grabbing" data-name="${p.name}">
+                    <img src="${p.preview}" class="w-full h-full object-cover">
+                    <button onclick="tempPhotos.splice(${i}, 1); renderPhotoPreview();" class="absolute top-1 right-1 bg-red-500 text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+                        <i data-lucide="x" class="w-2 h-2"></i>
+                    </button>
+                    <div class="absolute bottom-1 left-1 bg-black/60 text-[8px] text-white px-1.5 rounded-md font-black">${i+1}</div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // 3. Fungsi Simpan (Kirim data ke Server Node.js)
+        async function saveFullFeed() {
+            const name = document.getElementById('folderName').value;
+            const cap = document.getElementById('captionText').value;
+            const btn = document.getElementById('btnSave');
+
+            if(!name || tempPhotos.length === 0) return alert("Lengkapi nama folder dan pilih minimal 1 foto!");
+
+            btn.disabled = true;
+            btn.innerHTML = "Menyimpan ke Drive D...";
+
+            const formData = new FormData();
+            formData.append('folderName', name);
+            formData.append('caption', cap);
+            
+            // Kirim file sesuai urutan yang sudah di-sort
+            tempPhotos.forEach(file => {
+                formData.append('photos', file);
+            });
+
+            try {
+                const response = await fetch('http://localhost:3000/upload-feed', {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await response.json();
+
+                if(result.success) {
+                    currentFeeds.push({ folderName: name, date: new Date().toLocaleDateString() });
+                    localStorage.setItem('ig_folders', JSON.stringify(currentFeeds));
+                    alert(result.message);
+                    closeModal();
+                    renderFolders();
+                }
+            } catch (err) {
+                alert("Gagal terhubung ke Server Node.js! Pastikan CMD sudah menjalankan 'node server.js'");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="save" class="w-5 h-5"></i> Simpan ke Drive D:`;
+                lucide.createIcons();
+            }
+        }
+
+        // 4. UI Helper
+        function renderFolders() {
+            const container = document.getElementById('folderContainer');
+            container.innerHTML = currentFeeds.length === 0 ? '<div class="col-span-full py-20 text-center opacity-20 font-black text-4xl italic uppercase">Kosong</div>' : '';
+            currentFeeds.slice().reverse().forEach((feed, index) => {
+                container.innerHTML += `
+                    <div class="folder-card bg-white p-8 rounded-[3rem] shadow-sm border-2 border-transparent transition-all group relative animate__animated animate__fadeInUp">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-12 h-12 bg-yellow-100 rounded-xl flex items-center justify-center text-2xl shadow-inner">📂</div>
+                            <button onclick="deleteLog(${currentFeeds.length - 1 - index})" class="opacity-0 group-hover:opacity-100 p-2 bg-red-50 text-red-500 rounded-lg hover:bg-red-100 transition-all">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <h3 class="font-black text-gray-800 truncate uppercase tracking-tighter">${feed.folderName}</h3>
+                        <p class="text-[10px] font-bold text-green-600 mt-1 italic italic">✓ Tersimpan di Drive D</p>
+                    </div>
+                `;
+            });
+            lucide.createIcons();
+        }
+
+        function openModal() {
+            tempPhotos = [];
+            document.getElementById('folderName').value = '';
+            document.getElementById('captionText').value = '';
+            renderPhotoPreview();
+            document.getElementById('feedModal').classList.remove('hidden');
+        }
+
+        function closeModal() { document.getElementById('feedModal').classList.add('hidden'); }
+
+        function deleteLog(index) {
+            if(confirm('Hapus catatan folder ini dari dashboard? (File asli di Drive D tetap aman)')) {
+                currentFeeds.splice(index, 1);
+                localStorage.setItem('ig_folders', JSON.stringify(currentFeeds));
+                renderFolders();
+            }
+        }
+
+        window.onload = renderFolders;
+    </script>
+</body>
+</html>

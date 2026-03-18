@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Portofolio - Messimo Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+        body { background-color: #f0f7e7; font-family: 'Plus Jakarta Sans', sans-serif; }
+        .input-style { @apply w-full bg-gray-50 p-4 rounded-2xl border-none outline-none focus:ring-2 focus:ring-green-400 shadow-inner text-sm font-medium; }
+        .label-style { @apply block text-[10px] font-black text-gray-400 mb-2 uppercase tracking-widest ml-1; }
+        .card-white { @apply bg-white p-8 rounded-[3rem] shadow-sm border border-white; }
+        .tab-btn { @apply px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all; }
+        .tab-active { @apply bg-[#8bc34a] text-white shadow-lg; }
+        .tab-inactive { @apply bg-gray-100 text-gray-400 hover:bg-gray-200; }
+    </style>
+</head>
+<body class="flex min-h-screen animate__animated animate__fadeIn">
+
+    <!-- SIDEBAR -->
+    <aside class="w-64 bg-white shadow-xl flex flex-col p-6 fixed h-full z-50">
+        <div class="flex items-center gap-3 mb-10 px-2 cursor-pointer" onclick="location.href='admin.html'">
+            <div class="w-8 h-8 bg-[#8bc34a] rounded-lg flex items-center justify-center text-white font-bold italic">M</div>
+            <span class="text-xl font-bold italic">messimo</span>
+        </div>
+        <nav class="space-y-2 flex-1 text-sm font-medium">
+            <a href="admin.html" class="block p-3 rounded-xl text-gray-400 hover:bg-gray-50">🏠 Dashboard Console</a>
+            <a href="edit-porto.html" class="bg-[#8bc34a] text-white block p-3 rounded-xl shadow-lg font-bold">📝 Edit Portofolio</a>
+            <a href="edit-ig.html" class="block p-3 rounded-xl text-gray-400 hover:bg-gray-50">📸 Kelola IG Feeds</a>
+            <a href="edit-karya.html" class="block p-3 rounded-xl text-gray-400 hover:bg-gray-50">🖼️ Manajemen Karya</a>
+        </nav>
+        <button onclick="location.href='../Frontend/index.html'" class="text-xs text-green-600 font-bold p-2 text-left hover:underline">← Lihat Web Publik</button>
+    </aside>
+
+    <main class="ml-64 p-10 w-full">
+        <header class="mb-10 flex justify-between items-center">
+            <div>
+                <h1 class="text-4xl font-extrabold text-gray-900 tracking-tighter uppercase">Branding & Identity</h1>
+                <p class="text-gray-500 font-medium italic">Update Profile, Skills, Experience & Education</p>
+            </div>
+            <button onclick="saveAllText()" class="bg-black text-white px-10 py-4 rounded-2xl font-black shadow-xl hover:bg-gray-800 transition-all flex items-center gap-2">
+                <i data-lucide="save"></i> SIMPAN SEMUA TEKS
+            </button>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+            <!-- FOTO PROFIL -->
+            <div class="card-white flex flex-col items-center text-center">
+                <h2 class="label-style mb-6">Foto Profil Anda</h2>
+                <div class="relative group w-48 h-48 mb-6">
+                    <img id="profilePreview" src="https://via.placeholder.com/200" class="w-full h-full object-cover rounded-[2.5rem] shadow-md border-4 border-gray-50">
+                    <label for="profileInput" class="absolute inset-0 bg-black/40 rounded-[2.5rem] flex items-center justify-center opacity-0 group-hover:opacity-100 cursor-pointer transition-all">
+                        <i data-lucide="camera" class="text-white w-8 h-8"></i>
+                    </label>
+                    <input type="file" id="profileInput" class="hidden" accept="image/*" onchange="uploadProfile(this.files[0])">
+                </div>
+                <p class="text-[10px] text-gray-400 font-bold italic">Klik foto untuk mengganti</p>
+                <p class="text-[9px] text-green-500 font-bold mt-1" id="profile-status"></p>
+            </div>
+
+            <!-- HERO & ABOUT -->
+            <div class="lg:col-span-2 card-white space-y-6">
+                <h2 class="text-xl font-black flex items-center gap-2 mb-4 uppercase tracking-tighter"><i data-lucide="user"></i> Profil & Hero</h2>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="label-style">Nama Brand / User</label>
+                        <input id="heroName" type="text" class="input-style" placeholder="Aditya Rahmat">
+                    </div>
+                    <div>
+                        <label class="label-style">Headline / Job Title</label>
+                        <input id="heroTagline" type="text" class="input-style" placeholder="Visual Designer">
+                    </div>
+                </div>
+                <div>
+                    <label class="label-style">About Me (Bio)</label>
+                    <textarea id="aboutText" class="input-style h-32" placeholder="Ceritakan sedikit tentang dirimu..."></textarea>
+                </div>
+            </div>
+
+            <!-- SKILLS -->
+            <div class="lg:col-span-3 card-white">
+                <h2 class="text-xl font-black flex items-center gap-2 mb-6 uppercase tracking-tighter"><i data-lucide="zap"></i> Skills & Software Capability</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="space-y-4 border-r pr-8">
+                        <div>
+                            <label class="label-style">Nama Aplikasi / Skill</label>
+                            <input id="newSkillName" type="text" placeholder="Figma, Photoshop, dll" class="input-style">
+                        </div>
+                        <div onclick="document.getElementById('skillIconInput').click()" class="border-2 border-dashed border-gray-100 p-6 rounded-2xl text-center hover:bg-green-50 cursor-pointer">
+                            <input type="file" id="skillIconInput" class="hidden" accept="image/png" onchange="previewSkillIcon(this)">
+                            <i data-lucide="plus-circle" class="w-6 h-6 mx-auto text-gray-300"></i>
+                            <p class="text-[10px] font-bold text-gray-400 mt-2" id="skill-file-label">UPLOAD LOGO PNG</p>
+                        </div>
+                        <button onclick="addSkill()" class="w-full bg-[#8bc34a] text-white py-4 rounded-xl font-bold shadow-lg hover:bg-green-500 transition">Tambah Skill</button>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="label-style mb-4 text-center block">Skill Tersimpan <span class="text-green-500" id="skill-count"></span></label>
+                        <div id="skillList" class="flex flex-wrap gap-4 justify-center italic text-gray-300 text-xs min-h-[80px] items-center">
+                           Tambahkan skill baru...
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EXPERIENCE & EDUCATION dengan TABS -->
+            <div class="lg:col-span-3 card-white">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-xl font-black flex items-center gap-2 uppercase tracking-tighter">
+                        <i data-lucide="layers"></i> CV — Experience & Education
+                    </h2>
+                    <!-- TABS -->
+                    <div class="flex gap-2">
+                        <button id="tab-exp" onclick="switchTab('exp')" class="tab-btn tab-active">💼 Experience</button>
+                        <button id="tab-edu" onclick="switchTab('edu')" class="tab-btn tab-inactive">🎓 Education</button>
+                    </div>
+                </div>
+
+                <!-- PANEL EXPERIENCE -->
+                <div id="panel-exp">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div class="space-y-4 border-r pr-8">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="label-style">Posisi / Jabatan</label>
+                                    <input id="expPosisi" type="text" placeholder="UI/UX Designer" class="input-style">
+                                </div>
+                                <div>
+                                    <label class="label-style">Perusahaan / Klien</label>
+                                    <input id="expPerusahaan" type="text" placeholder="PT. Contoh Studio" class="input-style">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="label-style">Periode</label>
+                                    <input id="expPeriode" type="text" placeholder="Jan 2023 – Des 2024" class="input-style">
+                                </div>
+                                <div>
+                                    <label class="label-style">Tipe</label>
+                                    <select id="expTipe" class="input-style bg-gray-50">
+                                        <option>Full-time</option>
+                                        <option>Freelance</option>
+                                        <option>Internship</option>
+                                        <option>Project</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="label-style">Deskripsi (opsional)</label>
+                                <textarea id="expDeskripsi" class="input-style h-24" placeholder="Tanggung jawab dan pencapaian..."></textarea>
+                            </div>
+                            <button onclick="addPengalaman()" class="w-full bg-[#8bc34a] text-white py-4 rounded-xl font-bold shadow-lg hover:bg-green-500 transition flex items-center justify-center gap-2">
+                                <i data-lucide="plus"></i> Tambah Experience
+                            </button>
+                        </div>
+                        <div>
+                            <label class="label-style mb-4 block">Tersimpan <span class="text-green-500" id="exp-count"></span></label>
+                            <div id="expList" class="space-y-3 max-h-[380px] overflow-y-auto pr-1" style="scrollbar-width:thin;">
+                                <p class="text-xs text-gray-300 italic text-center py-8">Belum ada experience.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PANEL EDUCATION -->
+                <div id="panel-edu" class="hidden">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div class="space-y-4 border-r pr-8">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="label-style">Jurusan / Program Studi</label>
+                                    <input id="eduJudul" type="text" placeholder="Desain Komunikasi Visual" class="input-style">
+                                </div>
+                                <div>
+                                    <label class="label-style">Institusi / Sekolah</label>
+                                    <input id="eduInstitusi" type="text" placeholder="Universitas Contoh" class="input-style">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="label-style">Tahun</label>
+                                    <input id="eduPeriode" type="text" placeholder="2020 – 2024" class="input-style">
+                                </div>
+                                <div>
+                                    <label class="label-style">Jenjang</label>
+                                    <select id="eduTipe" class="input-style bg-gray-50">
+                                        <option>S1</option>
+                                        <option>S2</option>
+                                        <option>SMK</option>
+                                        <option>SMA</option>
+                                        <option>Kursus</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="label-style">Keterangan (opsional)</label>
+                                <textarea id="eduDeskripsi" class="input-style h-24" placeholder="Prestasi, aktivitas, atau info tambahan..."></textarea>
+                            </div>
+                            <button onclick="addPendidikan()" class="w-full bg-amber-400 text-white py-4 rounded-xl font-bold shadow-lg hover:bg-amber-500 transition flex items-center justify-center gap-2">
+                                <i data-lucide="plus"></i> Tambah Education
+                            </button>
+                        </div>
+                        <div>
+                            <label class="label-style mb-4 block">Tersimpan <span class="text-amber-500" id="edu-count"></span></label>
+                            <div id="eduList" class="space-y-3 max-h-[380px] overflow-y-auto pr-1" style="scrollbar-width:thin;">
+                                <p class="text-xs text-gray-300 italic text-center py-8">Belum ada education.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        lucide.createIcons();
+
+        // ============================================================
+        // INIT
+        // ============================================================
+        window.onload = () => {
+            document.getElementById('heroName').value    = localStorage.getItem('porto_name')    || '';
+            document.getElementById('heroTagline').value = localStorage.getItem('porto_tagline') || '';
+            document.getElementById('aboutText').value   = localStorage.getItem('porto_about')   || '';
+
+            const savedProfile = localStorage.getItem('porto_profile_img');
+            if (savedProfile) document.getElementById('profilePreview').src = savedProfile;
+
+            renderSkillList();
+            renderPengalamanList();
+            renderPendidikanList();
+        }
+
+        // ============================================================
+        // TABS
+        // ============================================================
+        function switchTab(tab) {
+            document.getElementById('panel-exp').classList.toggle('hidden', tab !== 'exp');
+            document.getElementById('panel-edu').classList.toggle('hidden', tab !== 'edu');
+            document.getElementById('tab-exp').className = 'tab-btn ' + (tab === 'exp' ? 'tab-active' : 'tab-inactive');
+            document.getElementById('tab-edu').className = 'tab-btn ' + (tab === 'edu' ? 'tab-active' : 'tab-inactive');
+        }
+
+        // ============================================================
+        // SIMPAN TEKS
+        // ============================================================
+        function saveAllText() {
+            localStorage.setItem('porto_name',    document.getElementById('heroName').value);
+            localStorage.setItem('porto_tagline', document.getElementById('heroTagline').value);
+            localStorage.setItem('porto_about',   document.getElementById('aboutText').value);
+            window.dispatchEvent(new Event('storage'));
+            showToast("✅ Teks Hero & About berhasil disimpan!");
+        }
+
+        // ============================================================
+        // FOTO PROFIL
+        // ============================================================
+        function uploadProfile(file) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                localStorage.setItem('porto_profile_img', e.target.result);
+                document.getElementById('profilePreview').src = e.target.result;
+                document.getElementById('profile-status').innerText = '✅ Foto tersimpan!';
+                window.dispatchEvent(new Event('storage'));
+                showToast("✅ Foto profil disimpan!");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // ============================================================
+        // SKILLS
+        // ============================================================
+        function previewSkillIcon(input) {
+            if (input.files[0]) document.getElementById('skill-file-label').innerText = '✅ ' + input.files[0].name;
+        }
+
+        function addSkill() {
+            const name = document.getElementById('newSkillName').value.trim();
+            const file = document.getElementById('skillIconInput').files[0];
+            if (!name) return showToast("⚠️ Isi nama skill dulu!");
+            if (!file) return showToast("⚠️ Upload logo PNG skill dulu!");
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const existing = JSON.parse(localStorage.getItem('porto_skills_data') || '[]');
+                if (existing.find(s => s.name.toLowerCase() === name.toLowerCase())) return showToast("⚠️ Skill ini sudah ada!");
+                existing.push({ name, img: e.target.result });
+                localStorage.setItem('porto_skills_data', JSON.stringify(existing));
+                document.getElementById('newSkillName').value = '';
+                document.getElementById('skillIconInput').value = '';
+                document.getElementById('skill-file-label').innerText = 'UPLOAD LOGO PNG';
+                window.dispatchEvent(new Event('storage'));
+                renderSkillList();
+                showToast("✅ Skill '" + name + "' ditambahkan!");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function deleteSkill(name) {
+            const updated = JSON.parse(localStorage.getItem('porto_skills_data') || '[]').filter(s => s.name !== name);
+            localStorage.setItem('porto_skills_data', JSON.stringify(updated));
+            window.dispatchEvent(new Event('storage'));
+            renderSkillList();
+            showToast("🗑️ Skill '" + name + "' dihapus.");
+        }
+
+        function renderSkillList() {
+            const skills    = JSON.parse(localStorage.getItem('porto_skills_data') || '[]');
+            const container = document.getElementById('skillList');
+            const countEl   = document.getElementById('skill-count');
+            countEl.innerText = '(' + skills.length + ')';
+            if (!skills.length) { container.innerHTML = '<p class="italic text-gray-300 text-xs">Tambahkan skill baru...</p>'; return; }
+            container.innerHTML = '';
+            skills.forEach(skill => {
+                const div = document.createElement('div');
+                div.className = 'relative group flex flex-col items-center gap-2 bg-gray-50 p-4 rounded-2xl w-24 text-center';
+                div.innerHTML = `
+                    <img src="${skill.img}" class="w-10 h-10 object-contain">
+                    <p class="text-[10px] font-black text-gray-500 uppercase">${skill.name}</p>
+                    <button onclick="deleteSkill('${skill.name}')" class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 text-xs flex items-center justify-center opacity-0 group-hover:opacity-100 transition font-bold">×</button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // ============================================================
+        // EXPERIENCE
+        // ============================================================
+        function addPengalaman() {
+            const posisi     = document.getElementById('expPosisi').value.trim();
+            const perusahaan = document.getElementById('expPerusahaan').value.trim();
+            const periode    = document.getElementById('expPeriode').value.trim();
+            const tipe       = document.getElementById('expTipe').value;
+            const deskripsi  = document.getElementById('expDeskripsi').value.trim();
+            if (!posisi || !perusahaan) return showToast("⚠️ Isi Posisi dan Perusahaan!");
+            const existing = JSON.parse(localStorage.getItem('porto_pengalaman') || '[]');
+            existing.unshift({ posisi, perusahaan, periode, tipe, deskripsi, id: Date.now() });
+            localStorage.setItem('porto_pengalaman', JSON.stringify(existing));
+            document.getElementById('expPosisi').value = '';
+            document.getElementById('expPerusahaan').value = '';
+            document.getElementById('expPeriode').value = '';
+            document.getElementById('expDeskripsi').value = '';
+            window.dispatchEvent(new Event('storage'));
+            renderPengalamanList();
+            showToast("✅ Experience ditambahkan!");
+        }
+
+        function deletePengalaman(id) {
+            const updated = JSON.parse(localStorage.getItem('porto_pengalaman') || '[]').filter(e => e.id !== id);
+            localStorage.setItem('porto_pengalaman', JSON.stringify(updated));
+            window.dispatchEvent(new Event('storage'));
+            renderPengalamanList();
+            showToast("🗑️ Experience dihapus.");
+        }
+
+        function renderPengalamanList() {
+            const data      = JSON.parse(localStorage.getItem('porto_pengalaman') || '[]');
+            const container = document.getElementById('expList');
+            const countEl   = document.getElementById('exp-count');
+            countEl.innerText = '(' + data.length + ')';
+            if (!data.length) { container.innerHTML = '<p class="text-xs text-gray-300 italic text-center py-8">Belum ada experience.</p>'; return; }
+            const badgeColor = { 'Full-time':'bg-cyan-100 text-cyan-700','Freelance':'bg-yellow-100 text-yellow-700','Internship':'bg-purple-100 text-purple-700','Project':'bg-green-100 text-green-700' };
+            container.innerHTML = '';
+            data.forEach(exp => {
+                const div = document.createElement('div');
+                div.className = 'bg-gray-50 p-4 rounded-2xl flex items-start justify-between gap-3 group';
+                div.innerHTML = `
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2 mb-1 flex-wrap">
+                            <span class="text-[10px] font-black px-2 py-0.5 rounded-full ${badgeColor[exp.tipe] || 'bg-gray-200 text-gray-600'}">${exp.tipe}</span>
+                            <span class="text-[10px] text-gray-400 font-bold">${exp.periode || ''}</span>
+                        </div>
+                        <p class="font-black text-sm text-gray-800 truncate">${exp.posisi}</p>
+                        <p class="text-xs text-gray-400 font-bold uppercase tracking-wide">${exp.perusahaan}</p>
+                        ${exp.deskripsi ? `<p class="text-[11px] text-gray-400 mt-1 line-clamp-2">${exp.deskripsi}</p>` : ''}
+                    </div>
+                    <button onclick="deletePengalaman(${exp.id})" class="text-red-400 hover:bg-red-50 p-2 rounded-xl transition opacity-0 group-hover:opacity-100 flex-shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v6M14 11v6"></path><path d="M9 6V4h6v2"></path></svg>
+                    </button>`;
+                container.appendChild(div);
+            });
+        }
+
+        // ============================================================
+        // EDUCATION
+        // ============================================================
+        function addPendidikan() {
+            const judul     = document.getElementById('eduJudul').value.trim();
+            const institusi = document.getElementById('eduInstitusi').value.trim();
+            const periode   = document.getElementById('eduPeriode').value.trim();
+            const tipe      = document.getElementById('eduTipe').value;
+            const deskripsi = document.getElementById('eduDeskripsi').value.trim();
+            if (!judul || !institusi) return showToast("⚠️ Isi Jurusan dan Institusi!");
+            const existing = JSON.parse(localStorage.getItem('porto_pendidikan') || '[]');
+            existing.unshift({ judul, institusi, periode, tipe, deskripsi, id: Date.now() });
+            localStorage.setItem('porto_pendidikan', JSON.stringify(existing));
+            document.getElementById('eduJudul').value = '';
+            document.getElementById('eduInstitusi').value = '';
+            document.getElementById('eduPeriode').value = '';
+            document.getElementById('eduDeskripsi').value = '';
+            window.dispatchEvent(new Event('storage'));
+            renderPendidikanList();
+            showToast("✅ Education ditambahkan!");
+        }
+
+        function deletePendidikan(id) {
+            const updated = JSON.parse(localStorage.getItem('porto_pendidikan') || '[]').filter(e => e.id !== id);
+            localStorage.setItem('porto_pendidikan', JSON.stringify(updated));
+            window.dispatchEvent(new Event('storage'));
+            renderPendidikanList();
+            showToast("🗑️ Education dihapus.");
+        }
+
+        function renderPendidikanList() {
+            const data      = JSON.parse(localStorage.getItem('porto_pendidikan') || '[]');
+            const container = document.getElementById('eduList');
+            const countEl   = document.getElementById('edu-count');
+            countEl.innerText = '(' + data.length + ')';
+            if (!data.length) { container.innerHTML = '<p class="text-xs text-gray-300 italic text-center py-8">Belum ada education.</p>'; return; }
+            const badgeColor = { 'S1':'bg-amber-100 text-amber-700','S2':'bg-orange-100 text-orange-700','SMK':'bg-blue-100 text-blue-700','SMA':'bg-blue-100 text-blue-700','Kursus':'bg-green-100 text-green-700' };
+            container.innerHTML = '';
+            data.forEach(edu => {
+                const div = document.createElement('div');
+                div.className = 'bg-gray-50 p-4 rounded-2xl flex items-start justify-between gap-3 group';
+                div.innerHTML = `
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2 mb-1 flex-wrap">
+                            <span class="text-[10px] font-black px-2 py-0.5 rounded-full ${badgeColor[edu.tipe] || 'bg-gray-200 text-gray-600'}">${edu.tipe}</span>
+                            <span class="text-[10px] text-gray-400 font-bold">${edu.periode || ''}</span>
+                        </div>
+                        <p class="font-black text-sm text-gray-800 truncate">${edu.judul}</p>
+                        <p class="text-xs text-gray-400 font-bold uppercase tracking-wide">${edu.institusi}</p>
+                        ${edu.deskripsi ? `<p class="text-[11px] text-gray-400 mt-1 line-clamp-2">${edu.deskripsi}</p>` : ''}
+                    </div>
+                    <button onclick="deletePendidikan(${edu.id})" class="text-red-400 hover:bg-red-50 p-2 rounded-xl transition opacity-0 group-hover:opacity-100 flex-shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v6M14 11v6"></path><path d="M9 6V4h6v2"></path></svg>
+                    </button>`;
+                container.appendChild(div);
+            });
+        }
+
+        // ============================================================
+        // TOAST
+        // ============================================================
+        function showToast(msg) {
+            let toast = document.getElementById('toast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'toast';
+                toast.style.cssText = 'position:fixed;bottom:30px;right:30px;background:#111;color:#fff;padding:14px 24px;border-radius:16px;font-weight:bold;font-size:13px;z-index:9999;transition:opacity 0.3s;';
+                document.body.appendChild(toast);
+            }
+            toast.innerText = msg;
+            toast.style.opacity = '1';
+            clearTimeout(toast._timeout);
+            toast._timeout = setTimeout(() => { toast.style.opacity = '0'; }, 3000);
+        }
+    </script>
+</body>
+</html>

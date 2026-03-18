@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messimo Console - Dashboard</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+
+        body { 
+            background: linear-gradient(135deg, #f0f7e7, #e8f5e9);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .card-console {
+            transition: all 0.35s ease;
+        }
+
+        .card-console:hover {
+            transform: translateY(-10px) scale(1.03);
+            box-shadow: 0 25px 50px rgba(139,195,74,0.25);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col items-center justify-center p-8">
+
+    <!-- HEADER -->
+    <header class="text-center mb-16 animate__animated animate__fadeInDown">
+        <div class="w-24 h-24 bg-[#8bc34a] rounded-[2.5rem] flex items-center justify-center mx-auto mb-6 shadow-lg shadow-green-200">
+            <span class="text-white text-5xl font-bold italic">M</span>
+        </div>
+        <h1 class="text-5xl font-extrabold text-gray-900 tracking-tight uppercase">Messimo Console</h1>
+        <p class="text-gray-500 mt-3 font-medium italic">"Pusat kendali manajemen portofolio Anda"</p>
+    </header>
+
+    <!-- GRID -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 max-w-6xl w-full animate__animated animate__fadeInUp">
+        
+        <a href="edit-porto.html" class="card-console bg-white p-12 rounded-[3rem] text-center shadow-sm">
+            <div class="text-6xl mb-6">📝</div>
+            <h2 class="font-bold text-2xl text-gray-800">Portofolio</h2>
+            <p class="text-xs font-bold text-gray-400 mt-3 uppercase tracking-widest">Edit konten utama</p>
+        </a>
+
+        <a href="edit-ig.html" class="card-console bg-white p-12 rounded-[3rem] text-center shadow-sm">
+            <div class="text-6xl mb-6">📸</div>
+            <h2 class="font-bold text-2xl text-gray-800">IG Fake</h2>
+            <p class="text-xs font-bold text-gray-400 mt-3 uppercase tracking-widest">Kelola feed desain</p>
+        </a>
+
+        <a href="edit-karya.html" class="card-console bg-white p-12 rounded-[3rem] text-center shadow-sm border-2 border-transparent hover:border-[#8bc34a]">
+            <div class="text-6xl mb-6">🖼️</div>
+            <h2 class="font-bold text-2xl text-gray-800">Manajemen Karya</h2>
+            <p class="text-xs font-bold text-gray-400 mt-3 uppercase tracking-widest">Upload karya</p>
+        </a>
+
+        <!-- GDRIVE -->
+        <a href="https://drive.google.com/drive/folders/1aeVOFdX8IjBPez6hYJKoMq2RAH--TenJ?usp=sharing" 
+           target="_blank"
+           onclick="openModal()"
+           class="card-console bg-white p-12 rounded-[3rem] text-center shadow-sm border-2 border-transparent hover:border-[#8bc34a]">
+            
+            <div class="text-6xl mb-6">☁️</div>
+            <h2 class="font-bold text-2xl text-gray-800">G-Drive</h2>
+            <p class="text-xs font-bold text-gray-400 mt-3 uppercase tracking-widest">Akses cloud file</p>
+        </a>
+
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="mt-20 animate__animated animate__fadeIn">
+        <a href="../Frontend/index.html" target="_blank" 
+           class="bg-gray-900 text-white px-12 py-5 rounded-full font-black text-sm shadow-2xl hover:bg-black transition-all flex items-center gap-3 group">
+            LIHAT SITUS PUBLIK 
+            <span class="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform">↗</span>
+        </a>
+    </footer>
+
+    <!-- MODAL LOGIN -->
+    <div id="loginModal" class="fixed inset-0 bg-black/40 flex items-center justify-center hidden">
+        <div class="bg-white rounded-3xl p-8 w-[320px] text-center shadow-xl animate__animated animate__zoomIn">
+
+            <h2 class="text-xl font-bold mb-4">🔐 Info Login</h2>
+
+            <div class="bg-gray-100 p-4 rounded-xl text-sm text-left">
+                <p><b>Email:</b> <span id="email">porot@gmail.com</span></p>
+                <p><b>Password:</b> <span id="pass">214349</span></p>
+            </div>
+
+            <div class="flex gap-2 mt-4">
+                <button onclick="copyText('email')" class="flex-1 bg-green-500 text-white py-2 rounded-lg text-xs font-bold">Copy Email</button>
+                <button onclick="copyText('pass')" class="flex-1 bg-gray-800 text-white py-2 rounded-lg text-xs font-bold">Copy Pass</button>
+            </div>
+
+            <button onclick="closeModal()" class="mt-4 text-xs text-gray-500 hover:text-black">Tutup</button>
+        </div>
+    </div>
+
+    <!-- SCRIPT -->
+    <script>
+        function openModal() {
+            setTimeout(() => {
+                document.getElementById("loginModal").classList.remove("hidden");
+            }, 300);
+        }
+
+        function closeModal() {
+            document.getElementById("loginModal").classList.add("hidden");
+        }
+
+        function copyText(id) {
+            const text = document.getElementById(id).innerText;
+            navigator.clipboard.writeText(text);
+            alert("Disalin: " + text);
+        }
+    </script>
+
+</body>
+</html>
